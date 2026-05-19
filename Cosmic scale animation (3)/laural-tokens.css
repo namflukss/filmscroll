@@ -1,0 +1,209 @@
+/* ============================================================
+   Laural Design System — Colors & Type
+   ============================================================ */
+
+/* -------- Fonts (Google Fonts substitutes — see README) ----- */
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Barlow:wght@400;500;700&family=Asap:wght@300;500;700&family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap");
+
+:root {
+  /* ---------- Brand Color Tokens ---------- */
+  /* Primary brand orange→red vertical gradient */
+  --laural-orange: rgb(255, 82, 0);    /* #FF5200 */
+  --laural-red:    rgb(200, 20, 0);    /* #C81400 */
+  --laural-deep:   rgb(95, 9, 0);      /* #5F0900 */
+  --laural-black:  rgb(13, 13, 13);    /* #0D0D0D */
+
+  /* Signature gradient (top → bottom) */
+  --bg-primary: linear-gradient(180deg, var(--laural-orange) 0%, var(--laural-red) 100%);
+  /* Dark/cinematic alt gradient — radial */
+  --bg-cinema:  radial-gradient(ellipse at center, var(--laural-deep) 0%, #000 100%);
+
+  /* Accent — sun yellow (used for numerals, glow tags, icon plates) */
+  --laural-yellow:        rgb(250, 199, 3);     /* #FAC703 */
+  --laural-yellow-soft:   rgb(255, 185, 0);     /* #FFB900 */
+  --laural-yellow-30:     rgba(250, 199, 3, 0.30);
+  --laural-yellow-10:     rgba(250, 199, 3, 0.10);
+
+  /* Foregrounds (on dark/orange surfaces) */
+  --fg-1: rgb(255, 255, 255);          /* primary text on color */
+  --fg-2: rgba(255, 255, 255, 0.92);   /* slightly de-emphasized */
+  --fg-3: rgba(255, 255, 255, 0.70);   /* tertiary / "//" prefix */
+  --fg-4: rgba(255, 255, 255, 0.55);   /* body copy on cards */
+  --fg-5: rgba(255, 255, 255, 0.18);   /* dividers */
+
+  /* Glass-card surfaces (used over the orange/cinema bg) */
+  --surface-card:        rgba(255, 255, 255, 0.03);
+  --surface-card-border: rgba(255, 255, 255, 0.10);
+  --surface-overlay:     rgba(0, 0, 0, 0.25);
+
+  /* Neutrals (used for light/secondary contexts) */
+  --neutral-50:  #FAFAFA;
+  --neutral-100: #F0F0F0;
+  --neutral-200: #E0E0E0;
+  --neutral-300: #9F9FA9;
+  --neutral-500: #71717B;
+  --neutral-700: #3F3F46;
+  --neutral-800: #27272A;
+  --neutral-900: #18181B;
+
+  /* ---------- Typography Tokens ---------- */
+  --font-display:   "Barlow Condensed", "Arial Narrow", sans-serif;   /* huge LAURAL marquee, kicker eyebrows */
+  --font-headline:  "Asap", "Inter", sans-serif;                      /* mid-large headlines */
+  --font-body:      "Inter", system-ui, sans-serif;                   /* body copy + numerals */
+  --font-utility:   "Barlow", system-ui, sans-serif;                  /* tiny utility marks like // */
+  --font-mono:      "Geist Mono", ui-monospace, monospace;            /* metadata / timestamps */
+
+  /* Tracking */
+  --tr-eyebrow:  0.140em;   /* tiny ALL-CAPS Barlow Condensed eyebrows */
+  --tr-button:   0.100em;   /* button labels */
+  --tr-logo:     0.060em;   /* film-festival logos */
+  --tr-tight:   -0.010em;   /* large display lines */
+
+  /* Shape & Spacing */
+  --radius-pill:   1498.5px;
+  --radius-card:   21.5px;
+  --radius-icon:   18.8px;
+  --radius-input:  12px;
+  --radius-chip:   8px;
+
+  --hairline: 1px solid var(--fg-5);
+  --card-border: 1.343px solid var(--surface-card-border);
+  --pill-border: 2.25px solid rgba(255, 255, 255, 0.8);
+
+  /* Elevation */
+  --shadow-card-glow: 0 0 0 1px rgba(255,255,255,0.06), 0 24px 60px -20px rgba(0,0,0,0.4);
+  --shadow-pill-press: 0 1px 2px rgba(0,0,0,0.15);
+}
+
+/* ---------- Semantic Type Roles ---------- */
+
+/* Marquee — the giant "LAURAL" word that bleeds behind the hero */
+.t-marquee {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(160px, 25vw, 360px);
+  line-height: 0.9;
+  letter-spacing: var(--tr-tight);
+  color: var(--fg-1);
+  mix-blend-mode: overlay;
+  text-transform: uppercase;
+}
+
+/* Display — Asap Medium hero lines like "DESIGN THAT / SPEAKS YOUR BRAND" */
+.t-display {
+  font-family: var(--font-headline);
+  font-weight: 500;
+  font-size: 81px;
+  line-height: 0.9;
+  letter-spacing: var(--tr-tight);
+  color: var(--fg-1);
+  text-transform: uppercase;
+}
+.t-display-lg {
+  font-family: var(--font-headline);
+  font-weight: 500;
+  font-size: 109px;
+  line-height: 0.9;
+  letter-spacing: var(--tr-tight);
+  color: var(--fg-1);
+  text-transform: uppercase;
+}
+
+/* H1–H3 (cards & content) */
+h1, .t-h1 {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 27px;
+  line-height: 1.4;
+  letter-spacing: -0.6px;
+  color: var(--fg-1);
+}
+h2, .t-h2 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 1.4;
+  color: var(--fg-1);
+}
+h3, .t-h3 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--fg-1);
+}
+
+/* Body */
+p, .t-body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 1.62;
+  letter-spacing: -0.42px;
+  color: var(--fg-4);
+}
+.t-body-sm {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--fg-3);
+}
+
+/* Eyebrow — tiny tracked ALL-CAPS Barlow Condensed used for nav, tags */
+.t-eyebrow {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: var(--tr-eyebrow);
+  color: var(--fg-2);
+  text-transform: uppercase;
+}
+
+/* Button label — Barlow Condensed Bold, slightly larger track */
+.t-button {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16.5px;
+  line-height: 1;
+  letter-spacing: var(--tr-button);
+  color: var(--fg-1);
+  text-transform: uppercase;
+}
+
+/* Logo wordmark — used for "VIKTORODDY", "FILM FESTIVAL" rows */
+.t-logo {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: var(--tr-logo);
+  color: var(--fg-2);
+  text-transform: uppercase;
+}
+
+/* Numeral — yellow card-counter "01 02 03" style */
+.t-numeral {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 81px;
+  line-height: 1;
+  letter-spacing: 0.354px;
+  color: var(--laural-yellow-30);
+}
+
+/* "//" prefix glyph — appears before headlines, button labels, captions */
+.t-slash {
+  font-family: var(--font-utility);
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--fg-3);
+}
+
+/* Mono — for metadata, timestamps */
+code, .t-mono {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--fg-3);
+}
