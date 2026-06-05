@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laurel — Festival Strategy & Distribution</title>
+  <meta name="description" content="Laurel reads the festival sky and draws the path your film should travel. AI-powered festival strategy for independent filmmakers." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style/main.css" />
+</head>
+<body>
+
+  <!-- Preloader -->
+  <div class="preloader" id="preloader" role="progressbar" aria-label="Loading Laurel">
+    <div class="preloader__inner">
+      <div class="preloader__wordmark">Laurel</div>
+      <p class="preloader__tag">Reading the sky…</p>
+      <div class="preloader__bar-wrap">
+        <div class="preloader__bar-fill" id="preloaderFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stardust cursor (canvas) -->
+  <canvas class="cursor-trail" id="cursorTrail" aria-hidden="true"></canvas>
+  <!-- Cursor dot -->
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+  <!-- Film grain -->
+  <svg class="grain" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <filter id="grain-noise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.68" numOctaves="4" stitchTiles="stitch"/>
+    </filter>
+    <rect width="100%" height="100%" filter="url(#grain-noise)"/>
+  </svg>
+
+  <!-- Nebula glows -->
+  <div class="nebula" aria-hidden="true">
+    <div class="nebula__orb nebula__orb--gold"></div>
+    <div class="nebula__orb nebula__orb--peri"></div>
+    <div class="nebula__orb nebula__orb--red"></div>
+  </div>
+
+  <!-- ── NAV ─────────────────────────────────────────────── -->
+  <header class="nav" id="nav" role="banner">
+    <a href="#" class="nav__brand" aria-label="Laurel — home">
+      <svg class="nav__icon" viewBox="0 0 36 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Left branch -->
+        <path d="M18 6 C14 8 10 12 8 17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M8 17 C6 20 6 24 7 27" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        <!-- Right branch -->
+        <path d="M18 6 C22 8 26 12 28 17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M28 17 C30 20 30 24 29 27" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        <!-- Leaves left -->
+        <path d="M10 13 C8 11 7 14 9 16 C10 14 10 13 10 13Z" fill="currentColor" opacity="0.9"/>
+        <path d="M8 20 C6 18 5 21 7 23 C8 21 8 20 8 20Z" fill="currentColor" opacity="0.9"/>
+        <path d="M9 26 C7 25 7 28 9 29 C10 27 9 26 9 26Z" fill="currentColor" opacity="0.8"/>
+        <!-- Leaves right -->
+        <path d="M26 13 C28 11 29 14 27 16 C26 14 26 13 26 13Z" fill="currentColor" opacity="0.9"/>
+        <path d="M28 20 C30 18 31 21 29 23 C28 21 28 20 28 20Z" fill="currentColor" opacity="0.9"/>
+        <path d="M27 26 C29 25 29 28 27 29 C26 27 27 26 27 26Z" fill="currentColor" opacity="0.8"/>
+        <!-- Crown berries -->
+        <circle cx="18" cy="5" r="2" fill="currentColor"/>
+        <circle cx="14" cy="4" r="1.2" fill="currentColor" opacity="0.7"/>
+        <circle cx="22" cy="4" r="1.2" fill="currentColor" opacity="0.7"/>
+        <!-- Stem -->
+        <path d="M15 33 L18 29 L21 33" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M18 29 L18 34" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+      <span class="nav__wordmark">LAUREL</span>
+    </a>
+    <nav class="nav__links" aria-label="Main navigation">
+      <a href="#about" class="nav__link">About</a>
+      <a href="#how" class="nav__link">How it works</a>
+      <a href="#festivals" class="nav__link">Festivals</a>
+      <a href="#cta" class="nav__cta btn btn--ghost btn--sm">Build my strategy</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ── HERO ──────────────────────────────────────────── -->
+    <section class="hero" id="hero" aria-label="Hero">
+      <canvas class="hero__canvas" id="heroCanvas" aria-hidden="true"></canvas>
+      <div class="hero__vignette" aria-hidden="true"></div>
+      <div class="hero__content">
+        <p class="hero__eyebrow label">Festival Strategy &amp; Distribution</p>
+        <h1 class="hero__headline" aria-label="Every film has its own constellation.">
+          <span class="hero__line-wrap"><span class="hero__line">Every film has its</span></span>
+          <span class="hero__line-wrap"><span class="hero__line">own <em>constellation.</em></span></span>
+        </h1>
+        <p class="hero__subhead">Laurel reads the festival sky — thousands of festivals, their rules, their prestige, their fit — and draws the path your film should travel. The strategy behind the laurels.</p>
+        <div class="hero__ctas">
+          <a href="#cta" class="btn btn--gold">Build my festival strategy</a>
+          <a href="#how" class="btn btn--ghost">See how it works</a>
+        </div>
+      </div>
+      <div class="hero__scroll-cue" aria-hidden="true">
+        <div class="hero__scroll-line"></div>
+        <div class="hero__scroll-dot"></div>
+      </div>
+    </section>
+
+    <!-- ── MARQUEE ────────────────────────────────────────── -->
+    <div class="marquee-section" aria-hidden="true">
+      <div class="marquee-hairline marquee-hairline--top"></div>
+      <div class="marquee-outer">
+        <div class="marquee-track" id="marqueeTrack">
+          <div class="marquee-inner">
+            <span class="marquee-item">Cannes</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">Sundance</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">Berlinale</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">TIFF</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">Locarno</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">Venice</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">SXSW</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">Tribeca</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">Clermont-Ferrand</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">Rotterdam</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">Telluride</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">Annecy</span><span class="marquee-sep">·</span>
+          </div>
+          <div class="marquee-inner" aria-hidden="true">
+            <span class="marquee-item">Cannes</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">Sundance</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">Berlinale</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">TIFF</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">Locarno</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">Venice</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">SXSW</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">Tribeca</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">Clermont-Ferrand</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">Rotterdam</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">Telluride</span><span class="marquee-sep">·</span>
+            <span class="marquee-item">Annecy</span><span class="marquee-sep">·</span>
+          </div>
+        </div>
+      </div>
+      <div class="marquee-hairline marquee-hairline--bot"></div>
+    </div>
+
+    <!-- ── STATS ─────────────────────────────────────────── -->
+    <section class="stats" id="stats" aria-label="The problem in numbers">
+      <div class="container">
+        <div class="stats__grid">
+          <div class="stats__item" data-reveal>
+            <div class="stats__number">$500–3,000</div>
+            <p class="stats__label">Spent on a single festival run</p>
+          </div>
+          <div class="stats__item" data-reveal>
+            <div class="stats__number">10–18%</div>
+            <p class="stats__label">Typical acceptance rate</p>
+          </div>
+          <div class="stats__item" data-reveal>
+            <div class="stats__number">Almost none</div>
+            <p class="stats__label">Information behind each choice</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ABOUT ─────────────────────────────────────────── -->
+    <section class="about" id="about" aria-label="About Laurel">
+      <div class="container">
+        <div class="about__grid">
+          <div class="about__left">
+            <p class="label" data-reveal>What Laurel is</p>
+            <h2 class="about__heading" data-reveal>A navigator, not a <em>submission button.</em></h2>
+          </div>
+          <div class="about__right">
+            <p data-reveal>Submitting to festivals is easy. Knowing <em>where</em> to submit is the whole game — and nobody tells you.</p>
+            <p data-reveal>So filmmakers do what they've always done: open a spreadsheet, read a few blurbs, and spend $50, $80, $150 a time on festivals chosen from almost no information. A serious run costs thousands. Most submissions come back as rejections you paid for in advance.</p>
+            <p data-reveal>Laurel exists to end the guessing. Tell it about your film, and you get a real strategy back: a tiered map of festivals that actually fit, a budget that spends where it can win, the materials to submit well, and a plan for what comes after the run.</p>
+            <p data-reveal>Built by people who've sat on the programming side of the table and closed real distribution deals — not by engineers guessing at how the circuit works.</p>
+            <blockquote class="about__quote" data-reveal>
+              <p>"You don't need to submit to more festivals. You need to submit to the right ones."</p>
+            </blockquote>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── HOW IT WORKS ───────────────────────────────────── -->
+    <section class="how" id="how" aria-label="How Laurel works">
+      <div class="container">
+        <div class="how__header">
+          <p class="label" data-reveal>The process</p>
+          <h2 class="how__heading" data-reveal>Laurel draws your <em>constellation.</em></h2>
+        </div>
+
+        <!-- Desktop constellation path SVG -->
+        <div class="how__track" id="howTrack" aria-hidden="true">
+          <svg class="how__svg" id="howSvg" viewBox="0 0 1100 200" preserveAspectRatio="none" aria-hidden="true">
+            <!-- Dim guide path (always visible) -->
+            <path class="how__path-bg" d="M 137 100 C 237 100 312 60 412 60 C 512 60 587 140 687 140 C 787 140 862 100 962 100" fill="none" stroke="rgba(205,168,90,0.15)" stroke-width="1.5" stroke-linecap="round"/>
+            <!-- Animated fill path -->
+            <path class="how__path-fill" id="howPathFill" d="M 137 100 C 237 100 312 60 412 60 C 512 60 587 140 687 140 C 787 140 862 100 962 100" fill="none" stroke="#cda85a" stroke-width="1.5" stroke-linecap="round"/>
+            <!-- Glow rings -->
+            <circle class="how__ring" id="ring0" cx="137" cy="100" r="12" fill="none" stroke="#cda85a" stroke-width="1" opacity="0.6"/>
+            <circle class="how__ring" id="ring1" cx="412" cy="60" r="12" fill="none" stroke="#cda85a" stroke-width="1" opacity="0"/>
+            <circle class="how__ring" id="ring2" cx="687" cy="140" r="12" fill="none" stroke="#cda85a" stroke-width="1" opacity="0"/>
+            <circle class="how__ring" id="ring3" cx="962" cy="100" r="12" fill="none" stroke="#cda85a" stroke-width="1" opacity="0"/>
+            <!-- Star nodes -->
+            <circle class="how__node is-lit" id="node0" cx="137" cy="100" r="4.5" fill="#f0d6a0"/>
+            <circle class="how__node" id="node1" cx="412" cy="60" r="4.5" fill="#6f7591"/>
+            <circle class="how__node" id="node2" cx="687" cy="140" r="4.5" fill="#6f7591"/>
+            <circle class="how__node" id="node3" cx="962" cy="100" r="4.5" fill="#6f7591"/>
+          </svg>
+        </div>
+
+        <!-- Vertical mobile line -->
+        <div class="how__vert-line" aria-hidden="true">
+          <div class="how__vert-fill" id="howVertFill"></div>
+        </div>
+
+        <div class="how__steps" id="howSteps">
+          <div class="how__step" data-step="0" data-reveal>
+            <div class="how__step-marker" aria-hidden="true">
+              <span class="how__step-num">01</span>
+            </div>
+            <h3 class="how__step-title">Map your film</h3>
+            <p class="how__step-body">Genre, length, themes, premiere status, goals, budget. A few minutes — like briefing a strategist over coffee.</p>
+          </div>
+          <div class="how__step" data-step="1" data-reveal>
+            <div class="how__step-marker" aria-hidden="true">
+              <span class="how__step-num">02</span>
+            </div>
+            <h3 class="how__step-title">Read the sky</h3>
+            <p class="how__step-body">Laurel weighs fit, prestige, premiere rules, deadlines and odds across thousands of festivals — the calculus of a great strategist, without the fee.</p>
+          </div>
+          <div class="how__step" data-step="2" data-reveal>
+            <div class="how__step-marker" aria-hidden="true">
+              <span class="how__step-num">03</span>
+            </div>
+            <h3 class="how__step-title">Chart the path</h3>
+            <p class="how__step-body">A tiered roadmap — dream, realistic, safety — ordered and scheduled, with a fee budget that spends where it counts and all your materials.</p>
+          </div>
+          <div class="how__step" data-step="3" data-reveal>
+            <div class="how__step-marker" aria-hidden="true">
+              <span class="how__step-num">04</span>
+            </div>
+            <h3 class="how__step-title">Travel it</h3>
+            <p class="how__step-body">Track deadlines, decode rejections into the next move, and when the run is done, turn to distribution — agents, platforms, audience.</p>
+          </div>
+        </div>
+
+        <div class="how__footer" data-reveal>
+          <p class="how__tagline">One film. One path. Charted around your goals — not a generic checklist.</p>
+          <a href="#cta" class="btn btn--gold">Start with your film</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── FESTIVAL STAR MAP ──────────────────────────────── -->
+    <section class="starmap" id="festivals" aria-label="Explore festival circuit">
+      <div class="container">
+        <div class="starmap__header" data-reveal>
+          <p class="label">The circuit</p>
+          <h2 class="starmap__heading">The circuit is a <em>sky.</em></h2>
+          <p class="starmap__sub">Every festival is a star. Move across the map to read each one — and switch the lens to see it the way a strategist would.</p>
+        </div>
+
+        <div class="starmap__tabs" role="tablist" aria-label="Festival information lens" data-reveal>
+          <button class="starmap__tab is-active" role="tab" aria-selected="true" data-lens="fit">By fit</button>
+          <button class="starmap__tab" role="tab" aria-selected="false" data-lens="premiere">By premiere logic</button>
+          <button class="starmap__tab" role="tab" aria-selected="false" data-lens="worth">By what it's worth</button>
+        </div>
+
+        <div class="starmap__stage" data-reveal>
+          <canvas class="starmap__canvas" id="starmapCanvas" role="img" aria-label="Interactive celestial map of major film festivals"></canvas>
+          <div class="starmap__panel" id="starmapPanel" aria-live="polite" aria-atomic="true">
+            <p class="starmap__panel-hint">Hover a star to explore</p>
+          </div>
+        </div>
+
+        <div class="starmap__cta" data-reveal>
+          <a href="#cta" class="btn btn--ghost">Match festivals to my film</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CTA BAND ───────────────────────────────────────── -->
+    <section class="cta-band" id="cta" aria-label="Start building your strategy">
+      <div class="cta-band__bg" aria-hidden="true"></div>
+      <div class="container">
+        <div class="cta-band__content" data-reveal>
+          <h2 class="cta-band__heading">Your film deserves the <em>right</em> sky.</h2>
+          <p class="cta-band__sub">Start free. Chart a constellation for one film and see where it belongs.</p>
+          <a href="#" class="btn btn--gold btn--lg">Build my festival strategy</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── FOOTER ─────────────────────────────────────────── -->
+  <footer class="footer" role="contentinfo">
+    <div class="footer__line" aria-hidden="true"></div>
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <div class="footer__wordmark-row">
+            <svg class="footer__icon" viewBox="0 0 36 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M18 6 C14 8 10 12 8 17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M8 17 C6 20 6 24 7 27" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M18 6 C22 8 26 12 28 17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M28 17 C30 20 30 24 29 27" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M10 13 C8 11 7 14 9 16 C10 14 10 13 10 13Z" fill="currentColor" opacity="0.9"/>
+              <path d="M8 20 C6 18 5 21 7 23 C8 21 8 20 8 20Z" fill="currentColor" opacity="0.9"/>
+              <path d="M9 26 C7 25 7 28 9 29 C10 27 9 26 9 26Z" fill="currentColor" opacity="0.8"/>
+              <path d="M26 13 C28 11 29 14 27 16 C26 14 26 13 26 13Z" fill="currentColor" opacity="0.9"/>
+              <path d="M28 20 C30 18 31 21 29 23 C28 21 28 20 28 20Z" fill="currentColor" opacity="0.9"/>
+              <path d="M27 26 C29 25 29 28 27 29 C26 27 27 26 27 26Z" fill="currentColor" opacity="0.8"/>
+              <circle cx="18" cy="5" r="2" fill="currentColor"/>
+              <circle cx="14" cy="4" r="1.2" fill="currentColor" opacity="0.7"/>
+              <circle cx="22" cy="4" r="1.2" fill="currentColor" opacity="0.7"/>
+              <path d="M15 33 L18 29 L21 33" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M18 29 L18 34" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+            <span class="footer__wordmark">LAUREL</span>
+          </div>
+          <p class="footer__tagline">Festival strategy &amp; distribution, for independent film.</p>
+        </div>
+        <nav class="footer__nav" aria-label="Footer">
+          <a href="#about" class="footer__link">About</a>
+          <a href="#how" class="footer__link">How it works</a>
+          <a href="#festivals" class="footer__link">Festivals</a>
+          <a href="#cta" class="footer__link">Start</a>
+        </nav>
+      </div>
+      <div class="footer__bottom">
+        <p class="footer__legal">A Frame+Prompt product · © 2026</p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
