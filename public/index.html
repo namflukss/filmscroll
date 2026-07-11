@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Little Bites — Baby Recipes</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">🍼</span>
+        <div>
+          <h1 id="brandTitle">Little Bites</h1>
+          <p id="brandSubtitle" class="muted">Set up your kitchen</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <label class="baby-name-field">
+          <span class="muted small">Baby's name</span>
+          <input type="text" id="babyNameInput" placeholder="e.g. Emma" />
+        </label>
+        <div class="profile-swapper" id="profileSwapper">
+          <span class="muted small">Cooking today:</span>
+          <div class="profile-pills" id="profilePills"></div>
+        </div>
+        <span class="conn-status" id="connStatus" title="Sync status">●</span>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="recipes">📖 Recipes</button>
+      <button class="tab" data-tab="planner">🗓️ Meal Planner</button>
+      <button class="tab" data-tab="grocery">🛒 Grocery List</button>
+      <button class="tab" data-tab="cocooker">✨ Gemini Co-Cooker</button>
+    </nav>
+
+    <main id="main">
+      <!-- RECIPES -->
+      <section id="view-recipes" class="view active">
+        <div class="view-header">
+          <div class="stage-filters" id="stageFilters">
+            <button class="stage-pill active" data-stage="all">All Stages</button>
+            <button class="stage-pill" data-stage="1">Stage 1 · 4-6mo</button>
+            <button class="stage-pill" data-stage="2">Stage 2 · 6-8mo</button>
+            <button class="stage-pill" data-stage="3">Stage 3 · 8-10mo</button>
+            <button class="stage-pill" data-stage="4">Stage 4 · 10-12mo+</button>
+          </div>
+          <button class="btn btn-primary" id="addRecipeBtn">+ Add Recipe</button>
+        </div>
+        <div id="recipeGrid" class="recipe-grid"></div>
+      </section>
+
+      <!-- MEAL PLANNER -->
+      <section id="view-planner" class="view">
+        <div class="view-header">
+          <div class="week-nav">
+            <button class="btn btn-ghost" id="prevWeekBtn">← Prev</button>
+            <strong id="weekLabel"></strong>
+            <button class="btn btn-ghost" id="nextWeekBtn">Next →</button>
+          </div>
+        </div>
+        <div class="planner-grid" id="plannerGrid"></div>
+      </section>
+
+      <!-- GROCERY LIST -->
+      <section id="view-grocery" class="view">
+        <div class="view-header">
+          <h2>Shopping List</h2>
+          <div class="grocery-actions">
+            <button class="btn btn-ghost" id="clearCheckedBtn">Clear checked</button>
+            <button class="btn btn-ghost danger" id="clearAllBtn">Clear all</button>
+          </div>
+        </div>
+        <form id="addGroceryForm" class="add-grocery-form">
+          <input type="text" id="groceryInput" placeholder="Add an item…" />
+          <button type="submit" class="btn btn-primary">Add</button>
+        </form>
+        <ul id="groceryList" class="grocery-list"></ul>
+      </section>
+
+      <!-- GEMINI CO-COOKER -->
+      <section id="view-cocooker" class="view">
+        <div class="cocooker-panel">
+          <h2>✨ Gemini Co-Cooker</h2>
+          <p class="muted">Tell us what's in the fridge, pick a stage, and let Gemini invent a safe recipe.</p>
+          <form id="cocookerForm" class="cocooker-form">
+            <label>
+              <span class="small muted">Ingredients on hand</span>
+              <textarea id="cocookerIngredients" rows="3" placeholder="e.g. carrots, chicken, brown rice, spinach"></textarea>
+            </label>
+            <label>
+              <span class="small muted">Baby's stage</span>
+              <select id="cocookerStage">
+                <option value="1">Stage 1 · 4-6 Months</option>
+                <option value="2">Stage 2 · 6-8 Months</option>
+                <option value="3">Stage 3 · 8-10 Months</option>
+                <option value="4">Stage 4 · 10-12+ Months</option>
+              </select>
+            </label>
+            <button type="submit" class="btn btn-primary" id="cocookerSubmitBtn">Invent a Recipe</button>
+          </form>
+          <div id="cocookerResult" class="cocooker-result"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Recipe Detail / Edit Modal -->
+  <div class="modal-backdrop" id="recipeModalBackdrop">
+    <div class="modal" id="recipeModal"></div>
+  </div>
+
+  <!-- Assign Meal Modal -->
+  <div class="modal-backdrop" id="assignModalBackdrop">
+    <div class="modal" id="assignModal"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
