@@ -10,8 +10,8 @@ function defaultState() {
     mealPlan: {},
     groceryList: [],
     settings: {
-      activeProfile: 'Mom',
-      profiles: ['Mom', 'Dad', 'Nanny']
+      activeProfile: 'אמא',
+      profiles: ['אמא', 'אבא', 'מטפלת']
     }
   };
 }
@@ -29,7 +29,7 @@ function load() {
       recipes: parsed.recipes || [],
       mealPlan: parsed.mealPlan || {},
       groceryList: parsed.groceryList || [],
-      settings: parsed.settings || { activeProfile: 'Mom', profiles: ['Mom', 'Dad', 'Nanny'] }
+      settings: parsed.settings || { activeProfile: 'אמא', profiles: ['אמא', 'אבא', 'מטפלת'] }
     };
   } catch (err) {
     console.error('Failed to read data.json, starting fresh:', err.message);

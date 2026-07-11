@@ -25,7 +25,7 @@ async function generateRecipe({ ingredients, stage }) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     const err = new Error(
-      'Gemini API key is not configured on the server. Set GEMINI_API_KEY to enable the Co-Cooker.'
+      'מפתח ה-API של Gemini אינו מוגדר בשרת. יש להגדיר את GEMINI_API_KEY כדי להפעיל את שף ג\'מיני.'
     );
     err.code = 'NO_API_KEY';
     throw err;
@@ -43,6 +43,7 @@ Rules:
 - Prefer using the ingredients listed, but you may include a couple of common pantry staples (water, oats, olive oil) if needed.
 - Keep instructions short and numbered.
 - Return practical prep time in minutes.
+- Respond entirely in Hebrew: the recipe name, tags, ingredients, instructions, and notes must all be written in Hebrew (natural, native-sounding Hebrew, not a literal translation).
 
 Respond with a single safe, creative recipe.`;
 
@@ -64,7 +65,7 @@ Respond with a single safe, creative recipe.`;
 
   if (!res.ok) {
     const text = await res.text().catch(() => '');
-    const err = new Error(`Gemini API error (${res.status}): ${text || res.statusText}`);
+    const err = new Error(`שגיאת Gemini API (${res.status}): ${text || res.statusText}`);
     err.code = 'GEMINI_ERROR';
     throw err;
   }
@@ -72,19 +73,19 @@ Respond with a single safe, creative recipe.`;
   const data = await res.json();
   const textOut = data?.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!textOut) {
-    throw new Error('Gemini returned an empty response.');
+    throw new Error('Gemini החזיר תשובה ריקה.');
   }
 
   let parsed;
   try {
     parsed = JSON.parse(textOut);
   } catch (e) {
-    throw new Error('Gemini returned a response that could not be parsed as JSON.');
+    throw new Error('התקבלה מ-Gemini תשובה שלא ניתן היה לפרש כ-JSON.');
   }
 
   return {
-    name: parsed.name || 'AI-Invented Recipe',
-    tags: Array.isArray(parsed.tags) ? parsed.tags : ['gemini'],
+    name: parsed.name || 'מתכון בהמצאת בינה מלאכותית',
+    tags: Array.isArray(parsed.tags) ? parsed.tags : ['ג׳מיני'],
     prepTime: Number.isFinite(parsed.prepTime) ? parsed.prepTime : null,
     ingredients: Array.isArray(parsed.ingredients) ? parsed.ingredients : [],
     instructions: Array.isArray(parsed.instructions) ? parsed.instructions : [],

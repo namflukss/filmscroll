@@ -2,27 +2,27 @@
   'use strict';
 
   // ---------- State ----------
-  let state = { recipes: [], mealPlan: {}, groceryList: [], settings: { activeProfile: 'Mom', profiles: ['Mom', 'Dad', 'Nanny'] } };
+  let state = { recipes: [], mealPlan: {}, groceryList: [], settings: { activeProfile: 'אמא', profiles: ['אמא', 'אבא', 'מטפלת'] } };
   let activeTab = 'recipes';
   let stageFilter = 'all';
-  let currentWeekStart = getMonday(new Date());
+  let currentWeekStart = getWeekStart(new Date());
   let lastGeneratedRecipe = null;
 
   const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snacks'];
-  const MEAL_LABELS = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snacks: 'Snacks' };
+  const MEAL_LABELS = { breakfast: 'ארוחת בוקר', lunch: 'ארוחת צהריים', dinner: 'ארוחת ערב', snacks: 'נשנושים' };
   const STAGE_LABELS = {
-    1: 'Stage 1 · 4-6 Months',
-    2: 'Stage 2 · 6-8 Months',
-    3: 'Stage 3 · 8-10 Months',
-    4: 'Stage 4 · 10-12+ Months'
+    1: 'שלב 1 · גילאי 4-6 חודשים',
+    2: 'שלב 2 · גילאי 6-8 חודשים',
+    3: 'שלב 3 · גילאי 8-10 חודשים',
+    4: 'שלב 4 · גילאי 10-12+ חודשים'
   };
 
   // ---------- Helpers ----------
-  function getMonday(d) {
+  function getWeekStart(d) {
+    // Israeli week starts on Sunday
     const date = new Date(d);
     const day = date.getDay();
-    const diff = (day === 0 ? -6 : 1) - day; // shift Sunday to end of week
-    date.setDate(date.getDate() + diff);
+    date.setDate(date.getDate() - day);
     date.setHours(0, 0, 0, 0);
     return date;
   }
@@ -35,7 +35,7 @@
     return date.toISOString().slice(0, 10);
   }
   function friendlyDate(date) {
-    return date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    return date.toLocaleDateString('he-IL', { weekday: 'short', month: 'short', day: 'numeric' });
   }
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -105,13 +105,13 @@
     const title = document.getElementById('brandTitle');
     const subtitle = document.getElementById('brandSubtitle');
     if (name && name.trim()) {
-      title.textContent = `${name.trim()}'s Kitchen`;
-      subtitle.textContent = 'Little Bites · shared recipe book';
-      document.title = `${name.trim()}'s Kitchen — Little Bites`;
+      title.textContent = `המטבח של ${name.trim()}`;
+      subtitle.textContent = 'ביסים קטנים · ספר מתכונים משותף';
+      document.title = `המטבח של ${name.trim()} — ביסים קטנים`;
     } else {
-      title.textContent = 'Little Bites';
-      subtitle.textContent = 'Set up your kitchen';
-      document.title = 'Little Bites — Baby Recipes';
+      title.textContent = 'ביסים קטנים';
+      subtitle.textContent = 'הגדירו את המטבח שלכם';
+      document.title = 'ביסים קטנים — מתכוני תינוקות';
     }
   }
 
@@ -126,7 +126,7 @@
         try {
           await api('/api/settings', 'PUT', { activeProfile: p });
         } catch (e) {
-          toast('Could not switch profile: ' + e.message);
+          toast('לא ניתן להחליף פרופיל: ' + e.message);
         }
       });
       wrap.appendChild(btn);
@@ -159,14 +159,14 @@
   function recipeCardHtml(r) {
     return `
       <div class="recipe-card" data-id="${r.id}">
-        <span class="stage-badge stage-${r.stage}">Stage ${r.stage}</span>
+        <span class="stage-badge stage-${r.stage}">שלב ${r.stage}</span>
         <h3>${escapeHtml(r.name)}</h3>
-        <div class="recipe-meta">${r.prepTime ? `⏱ ${r.prepTime} min · ` : ''}by ${escapeHtml(r.createdBy || 'Unknown')}</div>
+        <div class="recipe-meta">${r.prepTime ? `⏱ ${r.prepTime} דק׳ · ` : ''}מאת ${escapeHtml(r.createdBy || 'לא ידוע')}</div>
         <div class="recipe-tags">${(r.tags || []).map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`).join('')}</div>
         <div class="recipe-card-actions">
-          <button class="btn btn-ghost btn-small view-recipe-btn">View</button>
-          <button class="btn btn-ghost btn-small edit-recipe-btn">Edit</button>
-          <button class="btn btn-ghost btn-small danger delete-recipe-btn">Delete</button>
+          <button class="btn btn-ghost btn-small view-recipe-btn">צפייה</button>
+          <button class="btn btn-ghost btn-small edit-recipe-btn">עריכה</button>
+          <button class="btn btn-ghost btn-small danger delete-recipe-btn">מחיקה</button>
         </div>
       </div>`;
   }
@@ -176,7 +176,7 @@
     let list = state.recipes.slice().sort((a, b) => a.stage - b.stage || a.name.localeCompare(b.name));
     if (stageFilter !== 'all') list = list.filter((r) => String(r.stage) === stageFilter);
     if (list.length === 0) {
-      grid.innerHTML = `<p class="muted">No recipes in this stage yet. Add one, or invent one with Gemini!</p>`;
+      grid.innerHTML = `<p class="muted">אין עדיין מתכונים בשלב הזה. הוסיפו אחד, או המציאו אחד עם ג'מיני!</p>`;
       return;
     }
     grid.innerHTML = list.map(recipeCardHtml).join('');
@@ -190,12 +190,12 @@
   }
 
   async function deleteRecipe(recipe) {
-    if (!confirm(`Delete "${recipe.name}"? This will also remove it from the meal planner.`)) return;
+    if (!confirm(`למחוק את "${recipe.name}"? הפעולה תסיר אותו גם מהתפריט השבועי.`)) return;
     try {
       await api(`/api/recipes/${recipe.id}`, 'DELETE');
-      toast('Recipe deleted.');
+      toast('המתכון נמחק.');
     } catch (e) {
-      toast('Could not delete: ' + e.message);
+      toast('לא ניתן למחוק: ' + e.message);
     }
   }
 
@@ -204,17 +204,17 @@
     const modal = document.getElementById('recipeModal');
     modal.innerHTML = `
       <button class="close-x">✕</button>
-      <span class="stage-badge stage-${recipe.stage}">Stage ${recipe.stage} · ${STAGE_LABELS[recipe.stage] || ''}</span>
+      <span class="stage-badge stage-${recipe.stage}">שלב ${recipe.stage} · ${STAGE_LABELS[recipe.stage] || ''}</span>
       <h2>${escapeHtml(recipe.name)}</h2>
-      <p class="muted small">${recipe.prepTime ? `⏱ ${recipe.prepTime} min · ` : ''}by ${escapeHtml(recipe.createdBy || 'Unknown')}</p>
+      <p class="muted small">${recipe.prepTime ? `⏱ ${recipe.prepTime} דק׳ · ` : ''}מאת ${escapeHtml(recipe.createdBy || 'לא ידוע')}</p>
       <div class="recipe-tags">${(recipe.tags || []).map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`).join('')}</div>
-      <h3>Ingredients</h3>
+      <h3>מרכיבים</h3>
       <ul class="plain-list">${recipe.ingredients.map((i) => `<li>${escapeHtml(i)}</li>`).join('')}</ul>
-      <h3>Instructions</h3>
+      <h3>הוראות הכנה</h3>
       <ol class="plain-list">${recipe.instructions.map((i) => `<li>${escapeHtml(i)}</li>`).join('')}</ol>
-      ${recipe.notes ? `<h3>Notes</h3><p>${escapeHtml(recipe.notes)}</p>` : ''}
+      ${recipe.notes ? `<h3>הערות</h3><p>${escapeHtml(recipe.notes)}</p>` : ''}
       <div class="modal-actions">
-        <button class="btn btn-ghost" id="detailCloseBtn">Close</button>
+        <button class="btn btn-ghost" id="detailCloseBtn">סגירה</button>
       </div>`;
     modal.querySelector('.close-x').addEventListener('click', () => closeModal(backdrop));
     modal.querySelector('#detailCloseBtn').addEventListener('click', () => closeModal(backdrop));
@@ -227,22 +227,22 @@
     const isEdit = !!recipe;
     modal.innerHTML = `
       <button class="close-x">✕</button>
-      <h2>${isEdit ? 'Edit Recipe' : 'Add a Recipe'}</h2>
+      <h2>${isEdit ? 'עריכת מתכון' : 'הוספת מתכון'}</h2>
       <form id="recipeForm">
-        <label>Name<input type="text" name="name" required value="${isEdit ? escapeHtml(recipe.name) : ''}" /></label>
-        <label>Stage
+        <label>שם<input type="text" name="name" required value="${isEdit ? escapeHtml(recipe.name) : ''}" /></label>
+        <label>שלב
           <select name="stage">
             ${[1, 2, 3, 4].map((s) => `<option value="${s}" ${isEdit && recipe.stage === s ? 'selected' : ''}>${STAGE_LABELS[s]}</option>`).join('')}
           </select>
         </label>
-        <label>Prep time (minutes)<input type="number" name="prepTime" min="0" value="${isEdit && recipe.prepTime ? recipe.prepTime : ''}" /></label>
-        <label>Tags (comma separated)<input type="text" name="tags" value="${isEdit ? escapeHtml((recipe.tags || []).join(', ')) : ''}" /></label>
-        <label>Ingredients (one per line)<textarea name="ingredients" rows="4" required>${isEdit ? escapeHtml(recipe.ingredients.join('\n')) : ''}</textarea></label>
-        <label>Instructions (one per line)<textarea name="instructions" rows="4" required>${isEdit ? escapeHtml(recipe.instructions.join('\n')) : ''}</textarea></label>
-        <label>Notes<textarea name="notes" rows="2">${isEdit ? escapeHtml(recipe.notes || '') : ''}</textarea></label>
+        <label>זמן הכנה (בדקות)<input type="number" name="prepTime" min="0" value="${isEdit && recipe.prepTime ? recipe.prepTime : ''}" /></label>
+        <label>תגיות (מופרדות בפסיקים)<input type="text" name="tags" value="${isEdit ? escapeHtml((recipe.tags || []).join(', ')) : ''}" /></label>
+        <label>מרכיבים (שורה לכל פריט)<textarea name="ingredients" rows="4" required>${isEdit ? escapeHtml(recipe.ingredients.join('\n')) : ''}</textarea></label>
+        <label>הוראות הכנה (שורה לכל שלב)<textarea name="instructions" rows="4" required>${isEdit ? escapeHtml(recipe.instructions.join('\n')) : ''}</textarea></label>
+        <label>הערות<textarea name="notes" rows="2">${isEdit ? escapeHtml(recipe.notes || '') : ''}</textarea></label>
         <div class="modal-actions">
-          <button type="button" class="btn btn-ghost" id="formCancelBtn">Cancel</button>
-          <button type="submit" class="btn btn-primary">${isEdit ? 'Save Changes' : 'Add Recipe'}</button>
+          <button type="button" class="btn btn-ghost" id="formCancelBtn">ביטול</button>
+          <button type="submit" class="btn btn-primary">${isEdit ? 'שמירת שינויים' : 'הוספת מתכון'}</button>
         </div>
       </form>`;
     modal.querySelector('.close-x').addEventListener('click', () => closeModal(backdrop));
@@ -263,14 +263,14 @@
       try {
         if (isEdit) {
           await api(`/api/recipes/${recipe.id}`, 'PUT', payload);
-          toast('Recipe updated.');
+          toast('המתכון עודכן.');
         } else {
           await api('/api/recipes', 'POST', payload);
-          toast('Recipe added.');
+          toast('המתכון נוסף.');
         }
         closeModal(backdrop);
       } catch (err) {
-        toast('Could not save: ' + err.message);
+        toast('לא ניתן לשמור: ' + err.message);
       }
     });
     backdrop.classList.add('active');
@@ -324,13 +324,13 @@
 
         if (assignment) {
           const label = assignment.type === 'recipe'
-            ? (state.recipes.find((r) => r.id === assignment.recipeId)?.name || '(deleted recipe)')
+            ? (state.recipes.find((r) => r.id === assignment.recipeId)?.name || '(מתכון נמחק)')
             : assignment.text;
           cell.innerHTML = `<span class="assignment-text">${escapeHtml(label)}</span>`;
           if (assignment.type === 'recipe' && assignment.recipeId) {
             const cartBtn = document.createElement('button');
             cartBtn.className = 'cart-btn';
-            cartBtn.title = 'Add ingredients to grocery list';
+            cartBtn.title = 'הוספת מרכיבים לרשימת הקניות';
             cartBtn.textContent = '🛒';
             cartBtn.addEventListener('click', (e) => {
               e.stopPropagation();
@@ -354,7 +354,7 @@
     const recipeOptions = state.recipes
       .slice()
       .sort((a, b) => a.stage - b.stage || a.name.localeCompare(b.name))
-      .map((r) => `<option value="${r.id}" ${assignment && assignment.recipeId === r.id ? 'selected' : ''}>Stage ${r.stage} · ${escapeHtml(r.name)}</option>`)
+      .map((r) => `<option value="${r.id}" ${assignment && assignment.recipeId === r.id ? 'selected' : ''}>שלב ${r.stage} · ${escapeHtml(r.name)}</option>`)
       .join('');
     const isCustom = assignment && assignment.type === 'custom';
     modal.innerHTML = `
@@ -362,22 +362,22 @@
       <h2>${escapeHtml(titleText)}</h2>
       <form id="assignForm">
         <div class="radio-row">
-          <label><input type="radio" name="mode" value="recipe" ${!isCustom ? 'checked' : ''}/> Saved recipe</label>
-          <label><input type="radio" name="mode" value="custom" ${isCustom ? 'checked' : ''}/> Custom text</label>
+          <label><input type="radio" name="mode" value="recipe" ${!isCustom ? 'checked' : ''}/> מתכון שמור</label>
+          <label><input type="radio" name="mode" value="custom" ${isCustom ? 'checked' : ''}/> טקסט חופשי</label>
         </div>
-        <label id="recipeSelectWrap">Recipe
+        <label id="recipeSelectWrap">מתכון
           <select name="recipeId">
-            <option value="">— choose a recipe —</option>
+            <option value="">— בחרו מתכון —</option>
             ${recipeOptions}
           </select>
         </label>
-        <label id="customTextWrap">Custom food / note
-          <input type="text" name="text" value="${isCustom ? escapeHtml(assignment.text || '') : ''}" placeholder="e.g. leftover mac & cheese" />
+        <label id="customTextWrap">מאכל / הערה חופשית
+          <input type="text" name="text" value="${isCustom ? escapeHtml(assignment.text || '') : ''}" placeholder="לדוגמה: שאריות פסטה מהערב" />
         </label>
         <div class="modal-actions">
-          ${assignment ? '<button type="button" class="btn btn-ghost danger" id="clearSlotBtn">Clear slot</button>' : ''}
-          <button type="button" class="btn btn-ghost" id="assignCancelBtn">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save</button>
+          ${assignment ? '<button type="button" class="btn btn-ghost danger" id="clearSlotBtn">ניקוי משבצת</button>' : ''}
+          <button type="button" class="btn btn-ghost" id="assignCancelBtn">ביטול</button>
+          <button type="submit" class="btn btn-primary">שמירה</button>
         </div>
       </form>`;
 
@@ -399,10 +399,10 @@
       clearBtn.addEventListener('click', async () => {
         try {
           await api('/api/meal-plan/slot', 'PUT', { weekStart, day, mealType, assignment: null });
-          toast('Slot cleared.');
+          toast('המשבצת נוקתה.');
           closeModal(backdrop);
         } catch (e) {
-          toast('Could not clear: ' + e.message);
+          toast('לא ניתן לנקות: ' + e.message);
         }
       });
     }
@@ -414,19 +414,19 @@
       let payload;
       if (mode === 'recipe') {
         const recipeId = fd.get('recipeId');
-        if (!recipeId) return toast('Pick a recipe first.');
+        if (!recipeId) return toast('בחרו מתכון קודם.');
         payload = { recipeId };
       } else {
         const text = fd.get('text').trim();
-        if (!text) return toast('Enter a food name.');
+        if (!text) return toast('הזינו שם מאכל.');
         payload = { text };
       }
       try {
         await api('/api/meal-plan/slot', 'PUT', { weekStart, day, mealType, assignment: payload });
-        toast('Meal planned.');
+        toast('הארוחה תוכננה.');
         closeModal(backdrop);
       } catch (err) {
-        toast('Could not save: ' + err.message);
+        toast('לא ניתן לשמור: ' + err.message);
       }
     });
 
@@ -435,13 +435,13 @@
 
   async function addRecipeIngredientsToGrocery(recipeId) {
     const recipe = state.recipes.find((r) => r.id === recipeId);
-    if (!recipe) return toast('Recipe not found.');
+    if (!recipe) return toast('המתכון לא נמצא.');
     const items = recipe.ingredients.map((name) => ({ name, fromRecipeId: recipe.id, fromRecipeName: recipe.name }));
     try {
       await api('/api/grocery-list', 'POST', { items });
-      toast(`Added ${items.length} ingredient(s) to your grocery list.`);
+      toast(`נוספו ${items.length} מרכיבים לרשימת הקניות.`);
     } catch (e) {
-      toast('Could not add to grocery list: ' + e.message);
+      toast('לא ניתן להוסיף לרשימת הקניות: ' + e.message);
     }
   }
 
@@ -456,22 +456,22 @@
         await api('/api/grocery-list', 'POST', { items: [name] });
         input.value = '';
       } catch (err) {
-        toast('Could not add item: ' + err.message);
+        toast('לא ניתן להוסיף פריט: ' + err.message);
       }
     });
     document.getElementById('clearCheckedBtn').addEventListener('click', async () => {
       try {
         await api('/api/grocery-list?onlyChecked=true', 'DELETE');
       } catch (e) {
-        toast('Could not clear: ' + e.message);
+        toast('לא ניתן לנקות: ' + e.message);
       }
     });
     document.getElementById('clearAllBtn').addEventListener('click', async () => {
-      if (!confirm('Clear the entire grocery list?')) return;
+      if (!confirm('לנקות את כל רשימת הקניות?')) return;
       try {
         await api('/api/grocery-list', 'DELETE');
       } catch (e) {
-        toast('Could not clear: ' + e.message);
+        toast('לא ניתן לנקות: ' + e.message);
       }
     });
   }
@@ -479,7 +479,7 @@
   function renderGrocery() {
     const list = document.getElementById('groceryList');
     if (state.groceryList.length === 0) {
-      list.innerHTML = `<li class="muted" style="border:none;background:none;">Your list is empty. Add items manually or sync them from the meal planner.</li>`;
+      list.innerHTML = `<li class="muted" style="border:none;background:none;">הרשימה שלכם ריקה. הוסיפו פריטים ידנית או סנכרנו אותם מהתפריט השבועי.</li>`;
       return;
     }
     list.innerHTML = state.groceryList
@@ -487,8 +487,8 @@
         (item) => `
         <li class="${item.checked ? 'checked' : ''}" data-id="${item.id}">
           <input type="checkbox" class="item-check" ${item.checked ? 'checked' : ''} />
-          <span class="item-name">${escapeHtml(item.name)}${item.fromRecipeName ? `<div class="source-tag">from ${escapeHtml(item.fromRecipeName)}</div>` : ''}</span>
-          <button class="item-delete" title="Remove">✕</button>
+          <span class="item-name">${escapeHtml(item.name)}${item.fromRecipeName ? `<div class="source-tag">מתוך ${escapeHtml(item.fromRecipeName)}</div>` : ''}</span>
+          <button class="item-delete" title="הסרה">✕</button>
         </li>`
       )
       .join('');
@@ -498,14 +498,14 @@
         try {
           await api(`/api/grocery-list/${id}`, 'PUT', { checked: e.target.checked });
         } catch (err) {
-          toast('Could not update: ' + err.message);
+          toast('לא ניתן לעדכן: ' + err.message);
         }
       });
       li.querySelector('.item-delete').addEventListener('click', async () => {
         try {
           await api(`/api/grocery-list/${id}`, 'DELETE');
         } catch (err) {
-          toast('Could not remove: ' + err.message);
+          toast('לא ניתן להסיר: ' + err.message);
         }
       });
     });
@@ -517,28 +517,28 @@
       e.preventDefault();
       const ingredients = document.getElementById('cocookerIngredients').value.trim();
       const stage = document.getElementById('cocookerStage').value;
-      if (!ingredients) return toast('List a few ingredients first.');
+      if (!ingredients) return toast('רשמו כמה מרכיבים קודם.');
       const btn = document.getElementById('cocookerSubmitBtn');
       const resultEl = document.getElementById('cocookerResult');
       btn.disabled = true;
-      btn.innerHTML = `<span class="spinner"></span>Inventing…`;
+      btn.innerHTML = `<span class="spinner"></span>ממציא מתכון…`;
       resultEl.innerHTML = '';
       try {
         const recipe = await api('/api/gemini/generate', 'POST', { ingredients, stage });
         lastGeneratedRecipe = { ...recipe, stage: Number(stage) };
         resultEl.innerHTML = `
           <div class="recipe-card">
-            <span class="stage-badge stage-${stage}">Stage ${stage}</span>
+            <span class="stage-badge stage-${stage}">שלב ${stage}</span>
             <h3>${escapeHtml(recipe.name)}</h3>
-            ${recipe.prepTime ? `<div class="recipe-meta">⏱ ${recipe.prepTime} min</div>` : ''}
+            ${recipe.prepTime ? `<div class="recipe-meta">⏱ ${recipe.prepTime} דק׳</div>` : ''}
             <div class="recipe-tags">${(recipe.tags || []).map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`).join('')}</div>
-            <h4>Ingredients</h4>
+            <h4>מרכיבים</h4>
             <ul class="plain-list">${recipe.ingredients.map((i) => `<li>${escapeHtml(i)}</li>`).join('')}</ul>
-            <h4>Instructions</h4>
+            <h4>הוראות הכנה</h4>
             <ol class="plain-list">${recipe.instructions.map((i) => `<li>${escapeHtml(i)}</li>`).join('')}</ol>
             ${recipe.notes ? `<p class="muted small">${escapeHtml(recipe.notes)}</p>` : ''}
             <div class="recipe-card-actions">
-              <button class="btn btn-primary" id="saveCocookerBtn">Save to Catalog</button>
+              <button class="btn btn-primary" id="saveCocookerBtn">שמירה לקטלוג</button>
             </div>
           </div>`;
         resultEl.querySelector('#saveCocookerBtn').addEventListener('click', saveCocookerRecipe);
@@ -546,7 +546,7 @@
         resultEl.innerHTML = `<p class="muted">⚠️ ${escapeHtml(err.message)}</p>`;
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Invent a Recipe';
+        btn.textContent = 'המצאת מתכון';
       }
     });
   }
@@ -559,9 +559,9 @@
         createdBy: state.settings.activeProfile,
         source: 'gemini'
       });
-      toast('Saved to your recipe catalog!');
+      toast('נשמר לקטלוג המתכונים שלכם!');
     } catch (e) {
-      toast('Could not save: ' + e.message);
+      toast('לא ניתן לשמור: ' + e.message);
     }
   }
 
@@ -591,7 +591,7 @@
     try {
       state = await api('/api/state');
     } catch (e) {
-      toast('Could not load data from server.');
+      toast('לא ניתן לטעון נתונים מהשרת.');
     }
     renderAll();
     connectWs();

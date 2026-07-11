@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Little Bites — Baby Recipes</title>
+  <title>ביסים קטנים — מתכוני תינוקות</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -12,28 +12,28 @@
       <div class="brand">
         <span class="brand-icon">🍼</span>
         <div>
-          <h1 id="brandTitle">Little Bites</h1>
-          <p id="brandSubtitle" class="muted">Set up your kitchen</p>
+          <h1 id="brandTitle">ביסים קטנים</h1>
+          <p id="brandSubtitle" class="muted">הגדירו את המטבח שלכם</p>
         </div>
       </div>
       <div class="header-controls">
         <label class="baby-name-field">
-          <span class="muted small">Baby's name</span>
-          <input type="text" id="babyNameInput" placeholder="e.g. Emma" />
+          <span class="muted small">השם של התינוק/ת</span>
+          <input type="text" id="babyNameInput" placeholder="לדוגמה: נועה" />
         </label>
         <div class="profile-swapper" id="profileSwapper">
-          <span class="muted small">Cooking today:</span>
+          <span class="muted small">מבשלים היום:</span>
           <div class="profile-pills" id="profilePills"></div>
         </div>
-        <span class="conn-status" id="connStatus" title="Sync status">●</span>
+        <span class="conn-status" id="connStatus" title="סטטוס סנכרון">●</span>
       </div>
     </header>
 
     <nav class="tabs" id="tabs">
-      <button class="tab active" data-tab="recipes">📖 Recipes</button>
-      <button class="tab" data-tab="planner">🗓️ Meal Planner</button>
-      <button class="tab" data-tab="grocery">🛒 Grocery List</button>
-      <button class="tab" data-tab="cocooker">✨ Gemini Co-Cooker</button>
+      <button class="tab active" data-tab="recipes">📖 מתכונים</button>
+      <button class="tab" data-tab="planner">🗓️ תפריט שבועי</button>
+      <button class="tab" data-tab="grocery">🛒 רשימת קניות</button>
+      <button class="tab" data-tab="cocooker">✨ שף ג'מיני</button>
     </nav>
 
     <main id="main">
@@ -41,13 +41,13 @@
       <section id="view-recipes" class="view active">
         <div class="view-header">
           <div class="stage-filters" id="stageFilters">
-            <button class="stage-pill active" data-stage="all">All Stages</button>
-            <button class="stage-pill" data-stage="1">Stage 1 · 4-6mo</button>
-            <button class="stage-pill" data-stage="2">Stage 2 · 6-8mo</button>
-            <button class="stage-pill" data-stage="3">Stage 3 · 8-10mo</button>
-            <button class="stage-pill" data-stage="4">Stage 4 · 10-12mo+</button>
+            <button class="stage-pill active" data-stage="all">כל השלבים</button>
+            <button class="stage-pill" data-stage="1">שלב 1 · 4-6 ח׳</button>
+            <button class="stage-pill" data-stage="2">שלב 2 · 6-8 ח׳</button>
+            <button class="stage-pill" data-stage="3">שלב 3 · 8-10 ח׳</button>
+            <button class="stage-pill" data-stage="4">שלב 4 · 10-12+ ח׳</button>
           </div>
-          <button class="btn btn-primary" id="addRecipeBtn">+ Add Recipe</button>
+          <button class="btn btn-primary" id="addRecipeBtn">+ הוספת מתכון</button>
         </div>
         <div id="recipeGrid" class="recipe-grid"></div>
       </section>
@@ -56,9 +56,9 @@
       <section id="view-planner" class="view">
         <div class="view-header">
           <div class="week-nav">
-            <button class="btn btn-ghost" id="prevWeekBtn">← Prev</button>
+            <button class="btn btn-ghost" id="prevWeekBtn">→ שבוע קודם</button>
             <strong id="weekLabel"></strong>
-            <button class="btn btn-ghost" id="nextWeekBtn">Next →</button>
+            <button class="btn btn-ghost" id="nextWeekBtn">שבוע הבא ←</button>
           </div>
         </div>
         <div class="planner-grid" id="plannerGrid"></div>
@@ -67,15 +67,15 @@
       <!-- GROCERY LIST -->
       <section id="view-grocery" class="view">
         <div class="view-header">
-          <h2>Shopping List</h2>
+          <h2>רשימת קניות</h2>
           <div class="grocery-actions">
-            <button class="btn btn-ghost" id="clearCheckedBtn">Clear checked</button>
-            <button class="btn btn-ghost danger" id="clearAllBtn">Clear all</button>
+            <button class="btn btn-ghost" id="clearCheckedBtn">נקה מסומנים</button>
+            <button class="btn btn-ghost danger" id="clearAllBtn">נקה הכל</button>
           </div>
         </div>
         <form id="addGroceryForm" class="add-grocery-form">
-          <input type="text" id="groceryInput" placeholder="Add an item…" />
-          <button type="submit" class="btn btn-primary">Add</button>
+          <input type="text" id="groceryInput" placeholder="הוספת פריט…" />
+          <button type="submit" class="btn btn-primary">הוספה</button>
         </form>
         <ul id="groceryList" class="grocery-list"></ul>
       </section>
@@ -83,23 +83,23 @@
       <!-- GEMINI CO-COOKER -->
       <section id="view-cocooker" class="view">
         <div class="cocooker-panel">
-          <h2>✨ Gemini Co-Cooker</h2>
-          <p class="muted">Tell us what's in the fridge, pick a stage, and let Gemini invent a safe recipe.</p>
+          <h2>✨ שף ג'מיני</h2>
+          <p class="muted">ספרו לנו מה יש במקרר, בחרו את השלב ההתפתחותי, ותנו לג'מיני להמציא מתכון בטוח ומותאם.</p>
           <form id="cocookerForm" class="cocooker-form">
             <label>
-              <span class="small muted">Ingredients on hand</span>
-              <textarea id="cocookerIngredients" rows="3" placeholder="e.g. carrots, chicken, brown rice, spinach"></textarea>
+              <span class="small muted">מרכיבים שיש בבית</span>
+              <textarea id="cocookerIngredients" rows="3" placeholder="לדוגמה: גזר, עוף, אורז מלא, תרד"></textarea>
             </label>
             <label>
-              <span class="small muted">Baby's stage</span>
+              <span class="small muted">השלב ההתפתחותי של התינוק/ת</span>
               <select id="cocookerStage">
-                <option value="1">Stage 1 · 4-6 Months</option>
-                <option value="2">Stage 2 · 6-8 Months</option>
-                <option value="3">Stage 3 · 8-10 Months</option>
-                <option value="4">Stage 4 · 10-12+ Months</option>
+                <option value="1">שלב 1 · גילאי 4-6 חודשים</option>
+                <option value="2">שלב 2 · גילאי 6-8 חודשים</option>
+                <option value="3">שלב 3 · גילאי 8-10 חודשים</option>
+                <option value="4">שלב 4 · גילאי 10-12+ חודשים</option>
               </select>
             </label>
-            <button type="submit" class="btn btn-primary" id="cocookerSubmitBtn">Invent a Recipe</button>
+            <button type="submit" class="btn btn-primary" id="cocookerSubmitBtn">המצאת מתכון</button>
           </form>
           <div id="cocookerResult" class="cocooker-result"></div>
         </div>

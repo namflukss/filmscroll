@@ -278,7 +278,7 @@ button { font-family: inherit; cursor: pointer; }
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
   vertical-align: -3px;
-  margin-right: 6px;
+  margin-inline-end: 6px;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -312,7 +312,7 @@ button { font-family: inherit; cursor: pointer; }
   font-size: 0.9rem;
 }
 .modal .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-.modal ul.plain-list { margin: 0; padding-left: 18px; }
+.modal ul.plain-list, .modal ol.plain-list { margin: 0; padding-inline-start: 18px; }
 .modal .close-x {
   float: right;
   background: none;

@@ -43,7 +43,7 @@ app.get('/api/state', (req, res) => {
 app.put('/api/settings', (req, res) => {
   const { activeProfile } = req.body;
   if (activeProfile && !state.settings.profiles.includes(activeProfile)) {
-    return res.status(400).json({ error: 'Unknown profile.' });
+    return res.status(400).json({ error: 'פרופיל לא מוכר.' });
   }
   if (activeProfile) state.settings.activeProfile = activeProfile;
   persistAndBroadcast();
@@ -54,7 +54,7 @@ app.put('/api/settings', (req, res) => {
 app.post('/api/recipes', (req, res) => {
   const { name, stage, ingredients, instructions, tags, prepTime, notes, createdBy, source } = req.body;
   if (!name || !stage || !Array.isArray(ingredients) || !Array.isArray(instructions)) {
-    return res.status(400).json({ error: 'name, stage, ingredients[], instructions[] are required.' });
+    return res.status(400).json({ error: 'יש למלא שם, שלב, מרכיבים והוראות הכנה.' });
   }
   const recipe = {
     id: crypto.randomUUID(),
@@ -76,7 +76,7 @@ app.post('/api/recipes', (req, res) => {
 
 app.put('/api/recipes/:id', (req, res) => {
   const recipe = state.recipes.find((r) => r.id === req.params.id);
-  if (!recipe) return res.status(404).json({ error: 'Recipe not found.' });
+  if (!recipe) return res.status(404).json({ error: 'המתכון לא נמצא.' });
   const { name, stage, ingredients, instructions, tags, prepTime, notes } = req.body;
   if (name !== undefined) recipe.name = name;
   if (stage !== undefined) recipe.stage = Number(stage);
@@ -92,7 +92,7 @@ app.put('/api/recipes/:id', (req, res) => {
 app.delete('/api/recipes/:id', (req, res) => {
   const before = state.recipes.length;
   state.recipes = state.recipes.filter((r) => r.id !== req.params.id);
-  if (state.recipes.length === before) return res.status(404).json({ error: 'Recipe not found.' });
+  if (state.recipes.length === before) return res.status(404).json({ error: 'המתכון לא נמצא.' });
   // also clean up any meal plan slots referencing this recipe
   Object.values(state.mealPlan).forEach((week) => {
     Object.values(week).forEach((day) => {
@@ -111,7 +111,7 @@ app.delete('/api/recipes/:id', (req, res) => {
 app.post('/api/gemini/generate', async (req, res) => {
   const { ingredients, stage } = req.body;
   if (!ingredients || !stage) {
-    return res.status(400).json({ error: 'ingredients and stage are required.' });
+    return res.status(400).json({ error: 'יש לספק מרכיבים ושלב.' });
   }
   try {
     const recipe = await generateRecipe({ ingredients, stage: Number(stage) });
@@ -127,10 +127,10 @@ app.post('/api/gemini/generate', async (req, res) => {
 app.put('/api/meal-plan/slot', (req, res) => {
   const { weekStart, day, mealType, assignment } = req.body;
   if (!weekStart || !day || !mealType) {
-    return res.status(400).json({ error: 'weekStart, day and mealType are required.' });
+    return res.status(400).json({ error: 'יש לספק שבוע, יום וסוג ארוחה.' });
   }
   if (!['breakfast', 'lunch', 'dinner', 'snacks'].includes(mealType)) {
-    return res.status(400).json({ error: 'Invalid mealType.' });
+    return res.status(400).json({ error: 'סוג ארוחה לא תקין.' });
   }
   state.mealPlan[weekStart] = state.mealPlan[weekStart] || {};
   state.mealPlan[weekStart][day] = state.mealPlan[weekStart][day] || {};
@@ -153,7 +153,7 @@ app.put('/api/meal-plan/slot', (req, res) => {
 app.post('/api/grocery-list', (req, res) => {
   const { items } = req.body;
   if (!Array.isArray(items) || items.length === 0) {
-    return res.status(400).json({ error: 'items[] is required.' });
+    return res.status(400).json({ error: 'יש לספק פריטים.' });
   }
   const added = items.map((item) => ({
     id: crypto.randomUUID(),
@@ -169,7 +169,7 @@ app.post('/api/grocery-list', (req, res) => {
 
 app.put('/api/grocery-list/:id', (req, res) => {
   const item = state.groceryList.find((i) => i.id === req.params.id);
-  if (!item) return res.status(404).json({ error: 'Item not found.' });
+  if (!item) return res.status(404).json({ error: 'הפריט לא נמצא.' });
   if (req.body.checked !== undefined) item.checked = !!req.body.checked;
   if (req.body.name !== undefined) item.name = req.body.name;
   persistAndBroadcast();
@@ -179,7 +179,7 @@ app.put('/api/grocery-list/:id', (req, res) => {
 app.delete('/api/grocery-list/:id', (req, res) => {
   const before = state.groceryList.length;
   state.groceryList = state.groceryList.filter((i) => i.id !== req.params.id);
-  if (state.groceryList.length === before) return res.status(404).json({ error: 'Item not found.' });
+  if (state.groceryList.length === before) return res.status(404).json({ error: 'הפריט לא נמצא.' });
   persistAndBroadcast();
   res.status(204).end();
 });
@@ -196,5 +196,5 @@ app.delete('/api/grocery-list', (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`Little Bites server running on http://localhost:${PORT}`);
+  console.log(`שרת ביסים קטנים פועל בכתובת http://localhost:${PORT}`);
 });
